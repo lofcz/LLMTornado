@@ -139,8 +139,9 @@ public class AnthropicEndpointProvider : BaseEndpointProvider, IEndpointProvider
             [JsonProperty("input")]
             public JObject? Input { get; set; }
 
+            // Tool result blocks may carry an array or an error object.
             [JsonProperty("content")]
-            public string? Content { get; set; }
+            public JToken? Content { get; set; }
 
             [JsonProperty("signature")]
             public string? Signature { get; set; }
@@ -664,7 +665,7 @@ public class AnthropicEndpointProvider : BaseEndpointProvider, IEndpointProvider
                         case AnthropicStreamBlockStartTypes.Compaction:
                         {
                             // On-demand compaction arrives whole in content_block_start, without deltas.
-                            if (res.ContentBlock.Content is not null)
+                            if (res.ContentBlock.Content is JValue { Value: string summary })
                             {
                                 yield return new ChatResult
                                 {
@@ -673,7 +674,7 @@ public class AnthropicEndpointProvider : BaseEndpointProvider, IEndpointProvider
                                         Delta = new ChatMessage(ChatMessageRoles.Assistant, [new ChatMessagePart
                                         {
                                             Type = ChatMessageTypes.Compaction,
-                                            Text = res.ContentBlock.Content,
+                                            Text = summary,
                                             CompactionSignature = res.ContentBlock.Signature
                                         }])
                                     }]
