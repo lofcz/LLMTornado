@@ -139,6 +139,10 @@ public class OpenAiEndpointProvider : BaseEndpointProvider, IEndpointProvider, I
             Version = OutboundVersion
         };
         req.Headers.Add("User-Agent", EndpointBase.ResolveUserAgent(Api));
+        if (Uri.TryCreate(url, UriKind.Absolute, out Uri? parsedUri) && parsedUri.Host.Equals("api.perplexity.ai", StringComparison.OrdinalIgnoreCase) && !req.Headers.Contains("X-Pplx-Integration"))
+        {
+            req.Headers.TryAddWithoutValidation("X-Pplx-Integration", "llmtornado");
+        }
 
         ProviderAuthentication? auth = Api?.GetProvider(Provider).Auth;
         
