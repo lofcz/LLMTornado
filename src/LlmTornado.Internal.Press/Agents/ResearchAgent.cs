@@ -16,7 +16,7 @@ namespace LlmTornado.Internal.Press.Agents;
 public class ResearchRunnable : OrchestrationRunnable<ArticleIdea, ResearchOutput>
 {
     private readonly TornadoAgent _agent;
-    private readonly TavilySearchTool _tavilyTool;
+    private readonly WebSearchTool _webSearchTool;
     private readonly AppConfiguration _config;
 
     public ResearchRunnable(
@@ -25,7 +25,7 @@ public class ResearchRunnable : OrchestrationRunnable<ArticleIdea, ResearchOutpu
         Orchestration orchestrator) : base(orchestrator)
     {
         _config = config;
-        _tavilyTool = new TavilySearchTool(config.ApiKeys.Tavily, config.Tavily);
+        _webSearchTool = new WebSearchTool(config);
 
         DateTime now = DateTime.Now;
         int currentYear = now.Year;
@@ -257,7 +257,7 @@ public class ResearchRunnable : OrchestrationRunnable<ArticleIdea, ResearchOutpu
 
     private async Task<string> DeepSearchFunc(string query)
     {
-        return await _tavilyTool.SearchAsync(query, maxResults: 5);
+        return await _webSearchTool.SearchAsync(query, maxResults: 5);
     }
 }
 

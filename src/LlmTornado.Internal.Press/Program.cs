@@ -1000,8 +1000,13 @@ class Program
             Log("✓ Groq API key configured");
         }
 
-        // Check Tavily key for research capability
-        if (!string.IsNullOrEmpty(config.ApiKeys.Tavily) && 
+        // Check the selected web search provider for research capability
+        var webSearch = LlmTornado.Internal.Press.Tools.WebSearchTool.Resolve(config, Environment.GetEnvironmentVariable);
+        if (webSearch.Provider == "keenable" && !string.IsNullOrWhiteSpace(webSearch.Key))
+        {
+            Log("✓ Keenable API key configured (research enabled)");
+        }
+        else if (!string.IsNullOrEmpty(config.ApiKeys.Tavily) && 
             !config.ApiKeys.Tavily.Equals("YOUR_TAVILY_API_KEY", StringComparison.OrdinalIgnoreCase))
         {
             Log("✓ Tavily API key configured (research enabled)");

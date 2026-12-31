@@ -7,6 +7,9 @@ namespace LlmTornado.Internal.Press.Configuration;
 public class AppConfiguration
 {
     public string Objective { get; set; } = string.Empty;
+    [JsonProperty("searchProvider")]
+    public string? SearchProvider { get; set; }
+
     public ApiKeysConfiguration ApiKeys { get; set; } = new();
     public ModelsConfiguration Models { get; set; } = new();
     public OutputConfiguration Output { get; set; } = new();
@@ -48,9 +51,12 @@ public class AppConfiguration
             throw new InvalidOperationException("Objective must be specified in configuration");
         }
 
-        if (string.IsNullOrWhiteSpace(ApiKeys.Tavily))
+        var search = LlmTornado.Internal.Press.Tools.WebSearchTool.Resolve(this, Environment.GetEnvironmentVariable);
+        if (string.IsNullOrWhiteSpace(search.Key))
         {
-            throw new InvalidOperationException("Tavily API key is required");
+            throw new InvalidOperationException(search.Provider == "keenable"
+                ? "Keenable API key is required when Keenable is selected"
+                : "Tavily API key is required (or set a Keenable API key)");
         }
 
         if (string.IsNullOrWhiteSpace(Output.Directory))
@@ -73,6 +79,9 @@ public class ApiKeysConfiguration
 
     [JsonProperty("anthropic")]
     public string Anthropic { get; set; } = string.Empty;
+
+    [JsonProperty("keenable")]
+    public string Keenable { get; set; } = string.Empty;
 
     [JsonProperty("tavily")]
     public string Tavily { get; set; } = string.Empty;

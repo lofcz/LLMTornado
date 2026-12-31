@@ -51,6 +51,14 @@ The review loop implements guided autonomy by:
 - Approving articles that meet quality standards
 - Failing gracefully if thresholds aren't met
 
+## Web search
+
+The trend analysis and research agents use [Keenable](https://docs.keenable.ai/api-reference/search) when `apiKeys.keenable` is configured in appCfg.json, or when `KEENABLE_API_KEY` is set in the environment. A configured `apiKeys.keenable` takes precedence over the environment variable. Otherwise, they use Tavily with `apiKeys.tavily`, as before.
+
+Set the top-level `searchProvider` in appCfg.json to `tavily` or `keenable` to pin a provider; the default, `auto`, selects by key. The `WEB_SEARCH_PROVIDER` environment variable has the same effect when `searchProvider` is not set. Only one of the two search API keys is required.
+
+The existing `tavily` section supplies `maxResults`, `includeDomains`, and `excludeDomains` to either provider. `searchDepth` applies only to Tavily. Keenable returns source links and snippets; it does not return a generated answer.
+
 ## Configuration
 
 Edit `appCfg.json` to configure the system:
@@ -61,7 +69,8 @@ Edit `appCfg.json` to configure the system:
   "apiKeys": {
     "openAi": "your-key",
     "anthropic": "your-key",
-    "tavily": "your-key"
+    "keenable": "your-keenable-key",
+    "tavily": "your-tavily-key"
   },
   "models": {
     "ideation": "gpt-4o-mini",
@@ -152,7 +161,7 @@ See `Publishers/README.md` for implementation details.
 - **LlmTornado.Agents**: Agent framework and orchestration
 - **Entity Framework Core SQLite**: Database ORM
 - **Newtonsoft.Json**: JSON serialization
-- **Tavily API**: Web search functionality
+- **Keenable API or Tavily API**: Web search functionality
 - **OpenAI/Anthropic/etc**: LLM providers
 
 ## Quality Metrics

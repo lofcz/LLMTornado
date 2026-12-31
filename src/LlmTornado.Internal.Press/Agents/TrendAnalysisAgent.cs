@@ -16,7 +16,7 @@ namespace LlmTornado.Internal.Press.Agents;
 public class TrendAnalysisRunnable : OrchestrationRunnable<string, TrendAnalysisOutput>
 {
     private readonly TornadoAgent _agent;
-    private readonly TavilySearchTool _tavilyTool;
+    private readonly WebSearchTool _webSearchTool;
     private readonly AppConfiguration _config;
 
     public TrendAnalysisRunnable(
@@ -25,7 +25,7 @@ public class TrendAnalysisRunnable : OrchestrationRunnable<string, TrendAnalysis
         Orchestration orchestrator) : base(orchestrator)
     {
         _config = config;
-        _tavilyTool = new TavilySearchTool(config.ApiKeys.Tavily, config.Tavily);
+        _webSearchTool = new WebSearchTool(config);
 
         DateTime now = DateTime.Now;
         int currentYear = now.Year;
@@ -39,7 +39,7 @@ public class TrendAnalysisRunnable : OrchestrationRunnable<string, TrendAnalysis
                                Current Date: {now:MMMM dd, yyyy} ({currentQuarter} {currentYear})
                                The current objective is: {config.Objective}
 
-                               Use the Tavily search tool to:
+                               Use the web search tool to:
                                1. Find trending topics in {currentMonth} {currentYear} ({currentQuarter}) related to AI, machine learning, and .NET/C#
                                2. Discover what developers are currently interested in RIGHT NOW
                                3. Identify emerging patterns, new releases, and hot topics in AI development
@@ -103,7 +103,7 @@ public class TrendAnalysisRunnable : OrchestrationRunnable<string, TrendAnalysis
             return new TrendAnalysisOutput
             {
                 Trends = [],
-                Source = "Tavily",
+                Source = _webSearchTool.Provider == "keenable" ? "Keenable" : "Tavily",
                 Timestamp = DateTime.UtcNow,
                 Summary = "No trends found"
             };
@@ -114,7 +114,7 @@ public class TrendAnalysisRunnable : OrchestrationRunnable<string, TrendAnalysis
 
     private async Task<string> SearchTrendsFunc(string query)
     {
-        return await _tavilyTool.SearchAsync(query, maxResults: _config.TrendAnalysis.MaxTopics);
+        return await _webSearchTool.SearchAsync(query, maxResults: _config.TrendAnalysis.MaxTopics);
     }
 }
 

@@ -1,8 +1,10 @@
 {
   "objective": "Promote LlmTornado as the best C# AI library for building intelligent agents",
+  "searchProvider": "auto",
   "apiKeys": {
     "openAi": "sk-your-openai-key-here",
     "anthropic": "sk-ant-your-anthropic-key-here",
+    "keenable": "",
     "tavily": "tvly-your-tavily-key-here",
     "google": "your-google-key-here",
     "groq": "gsk_your-groq-key-here",
