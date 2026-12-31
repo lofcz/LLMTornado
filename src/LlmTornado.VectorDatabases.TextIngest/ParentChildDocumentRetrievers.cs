@@ -69,6 +69,7 @@ public class ParentChildDocumentRetriever : IDocumentRetriever
         return _docStore.GetDocuments(vectorDocuments
             .Where(d => d.Metadata != null && d.Metadata.ContainsKey("parent_id") && d.Metadata["parent_id"] != null)
             .Select(d => d.Metadata!["parent_id"].ToString()!)
+            .Distinct()
             .ToArray());
     }
 
@@ -79,6 +80,7 @@ public class ParentChildDocumentRetriever : IDocumentRetriever
         return _docStore.GetDocuments(vectorDocuments
             .Where(d => d.Metadata != null && d.Metadata.ContainsKey("parent_id") && d.Metadata["parent_id"] != null)
             .Select(d => d.Metadata!["parent_id"].ToString()!)
+            .Distinct()
             .ToArray());
     }
 }
